@@ -17,7 +17,8 @@ class ILT:
     .. plot::
       :include-source:
 
-        import matplotlib.pyplot as plt
+        import plotly.graph_objects as go
+        from plotly.subplots import make_subplots
 
         from litho.config import PATH
         from litho.lens import LensList
@@ -67,12 +68,34 @@ class ILT:
         i.image.doseCoef = [0.3, 1, 0.3]
         i.run(iterations)
 
-        plt.figure()
-        plt.imshow(i.maskdata, origin='lower')
+        # Create subplots for displaying ILT results
+        fig = make_subplots(
+            rows=1, cols=2,
+            subplot_titles=('Mask Data', 'Binary Mask'),
+            specs=[[{'type': 'xy'}, {'type': 'xy'}]]
+        )
 
-        plt.figure()
-        plt.imshow(i.maskdata > 0.9, origin='lower')
-        plt.show()
+        # Add mask data
+        fig.add_trace(
+            go.Heatmap(
+                z=i.maskdata,
+                colorscale='viridis',
+                name='Mask Data'
+            ),
+            row=1, col=1
+        )
+
+        # Add binary mask
+        fig.add_trace(
+            go.Heatmap(
+                z=(i.maskdata > 0.9).astype(int),
+                colorscale='viridis',
+                name='Binary Mask'
+            ),
+            row=1, col=2
+        )
+
+        fig.show()
 
     """
 
@@ -245,7 +268,7 @@ class ILT:
             self.calGrad()
             self.calRegTerm()
             self.updateThetaConstSize()
-            print(ii)
+            # print(ii)
 
     def keepon(self, num=10):
         for ii in range(num):
@@ -256,7 +279,7 @@ class ILT:
             self.calGrad()
             self.calRegTerm()
             self.updateThetaConstSize()
-            print(ii)
+            # print(ii)
 
     def costfunction(self):
         a = np.sum((self.image.RI - self.target) ** 2) * (
@@ -317,13 +340,13 @@ class RobustILT(ILT):
             self.calRobustGrad()
             self.calRegTerm()
             self.updateThetaConstSize()
-            print(
-                "Interation index: %d, Costfunction value: %4f."
-                % (
-                    ii,
-                    self.error[ii],
-                )
-            )
+            # print(
+            #     "Interation index: %d, Costfunction value: %4f."
+            #     % (
+            #         ii,
+            #         self.error[ii],
+            #     )
+            # )
 
 
 if __name__ == "__main__":

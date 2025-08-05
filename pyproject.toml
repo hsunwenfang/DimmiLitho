@@ -1,0 +1,45 @@
+[build-system]
+requires = [
+    "setuptools>=45",
+    "wheel",
+    "setuptools_scm[toml]>=6.2"
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "litho"
+version = "0.0.1"
+description = "include pixel-based mask synthesis, imaging model for optical lithography in Python"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "vincent", email = "wenlv@hust.edu.cn"}
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+]
+requires-python = ">=3.8"
+dependencies = [
+    "pillow>=9.0.0",
+    "numpy>=1.21.0,<1.25.0",
+    "plotly>=5.0.0",
+    "pyFFTW>=0.12.0",
+    "scipy>=1.7.0",
+    "scikit-image>=0.19.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/vincentlv/DimmiLitho"
+Repository = "https://github.com/vincentlv/DimmiLitho"
+
+[tool.setuptools.packages.find]
+exclude = ["tests*"]
+
+[tool.setuptools.package-data]
+litho = ["py.typed"]

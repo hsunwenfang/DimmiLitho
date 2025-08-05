@@ -5,7 +5,8 @@ calculate needed mask to account for litho effects
 
 import time
 
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 from litho.config import PATH
 from litho.ilt import RobustILT
@@ -57,9 +58,39 @@ if __name__ == "__main__":
     i.image.doseCoef = [0.3, 1, 0.3]
     i.run(iterations)
 
-    plt.figure()
-    plt.imshow(i.maskdata, origin="lower")
+    # Create subplots for displaying ILT results
+    fig = make_subplots(
+        rows=1, cols=2,
+        subplot_titles=('Mask Data', 'Binary Mask (>0.9)'),
+        specs=[[{'type': 'xy'}, {'type': 'xy'}]]
+    )
 
-    plt.figure()
-    plt.imshow(i.maskdata > 0.9, origin="lower")
-    plt.show()
+    # Add mask data
+    fig.add_trace(
+        go.Heatmap(
+            z=i.maskdata,
+            colorscale='viridis',
+            name='Mask Data',
+            showscale=True
+        ),
+        row=1, col=1
+    )
+
+    # Add binary mask
+    fig.add_trace(
+        go.Heatmap(
+            z=(i.maskdata > 0.9).astype(int),
+            colorscale='viridis',
+            name='Binary Mask',
+            showscale=True
+        ),
+        row=1, col=2
+    )
+
+    # Update layout
+    fig.update_layout(
+        title="Inverse Lithography Results",
+        showlegend=False
+    )
+
+    fig.show()

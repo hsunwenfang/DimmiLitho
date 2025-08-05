@@ -13,7 +13,7 @@ Here are some tricks:
 
 """
 
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
 import numpy as np
 import pyfftw
 
@@ -35,6 +35,17 @@ if __name__ == "__main__":
     fft_o()
     b[:] = np.fft.fftshift(b)
 
-    plt.imshow(b.real)
-    plt.colorbar()
-    plt.show()
+    # Create interactive plot with Plotly
+    fig = go.Figure(data=go.Heatmap(
+        z=b.real,
+        colorscale='viridis',
+        colorbar=dict(title="Amplitude")
+    ))
+    
+    fig.update_layout(
+        title="FFT Result (Real Part)",
+        xaxis_title="X",
+        yaxis_title="Y"
+    )
+    
+    fig.show()

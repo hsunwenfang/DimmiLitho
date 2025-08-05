@@ -1,4 +1,7 @@
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+import plotly.express as px
+import plotly.io as pio
+from plotly.subplots import make_subplots
 import numpy as np
 import pyfftw
 import scipy.signal as sg
@@ -6,6 +9,9 @@ from PIL import Image, ImageDraw
 
 from litho.config import PATH
 from litho.gdsii.library import Library
+
+# Set renderer to open plots in browser window (no verbose output)
+pio.renderers.default = 'browser'
 
 
 class Mask:
@@ -196,17 +202,46 @@ if __name__ == "__main__":
     m.maskfft()
     m.smooth()
 
-    plt.imshow(
-        m.data,
-        extent=(m.x_range[0], m.x_range[1], m.y_range[0], m.y_range[1]),
-        cmap="hot",
-        interpolation="none",
+    # Create Plotly visualization but don't show automatically (prevents verbose output)
+    fig = make_subplots(
+        rows=1, cols=2,
+        subplot_titles=('Original Mask', 'Smoothed Mask'),
+        specs=[[{'type': 'xy'}, {'type': 'xy'}]]
     )
-    plt.figure()
-    plt.imshow(
-        m.sdata,
-        extent=(m.x_range[0], m.x_range[1], m.y_range[0], m.y_range[1]),
-        cmap="hot",
-        interpolation="none",
+
+    # Add original mask
+    fig.add_trace(
+        go.Heatmap(
+            z=m.data,
+            x=np.linspace(m.x_range[0], m.x_range[1], m.data.shape[1]),
+            y=np.linspace(m.y_range[0], m.y_range[1], m.data.shape[0]),
+            colorscale='hot',
+            name='Original',
+            showscale=True
+        ),
+        row=1, col=1
     )
-    plt.show()
+
+    # Add smoothed mask
+    fig.add_trace(
+        go.Heatmap(
+            z=m.sdata,
+            x=np.linspace(m.x_range[0], m.x_range[1], m.sdata.shape[1]),
+            y=np.linspace(m.y_range[0], m.y_range[1], m.sdata.shape[0]),
+            colorscale='hot',
+            name='Smoothed',
+            showscale=True
+        ),
+        row=1, col=2
+    )
+
+    # Update layout
+    fig.update_layout(
+        title="Mask Visualization",
+        xaxis_title="X (nm)",
+        yaxis_title="Y (nm)",
+        xaxis2_title="X (nm)",
+        yaxis2_title="Y (nm)"
+    )
+
+    fig.show()
